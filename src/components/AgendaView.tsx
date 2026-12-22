@@ -34,7 +34,7 @@ import {
   weekDates,
 } from '../engine/agenda';
 import { ActivityStrip } from './LessonActivities';
-import { STANDALONE } from '../config';
+import { CAN_DOWNLOAD } from '../config';
 import type {
   Assessment,
   ClassRoom,
@@ -318,7 +318,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                 className="rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono-tabular"
               />
             </label>
-            {STANDALONE && (
+            {!CAN_DOWNLOAD && (
               <button
                 type="button"
                 onClick={handleCopyIcs}
@@ -330,7 +330,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
             )}
             <button
               type="button"
-              hidden={STANDALONE}
+              hidden={!CAN_DOWNLOAD}
               onClick={handleExport}
               disabled={!exportOpts.includeLessons && !exportOpts.includeCommitments && !exportOpts.includeCorrections}
               className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-2 font-medium text-white hover:bg-blue-800 disabled:opacity-50"
@@ -339,7 +339,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
               Scarica .ics
             </button>
           </div>
-          {STANDALONE && (
+          {!CAN_DOWNLOAD && (
             <p className="text-[11px] text-slate-500">
               Nella versione di prova online il browser blocca il download diretto: copia il
               contenuto e salvalo come file .ics, oppure usa la versione installata.

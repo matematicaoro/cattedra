@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Download, FolderOpen, Copy, CheckCircle2, AlertTriangle } from 'lucide-react';
 import type { ClassRoom } from '../types/domain';
-import { STANDALONE } from '../config';
+import { CAN_DOWNLOAD, STANDALONE } from '../config';
 import { parsePlanTemplate, type PlanTemplate } from '../engine/planTemplate';
 
 export interface ImportPlanResult {
@@ -36,7 +36,7 @@ export const SavedPlanPanel: React.FC<{
     setMsg(null);
     const text = onExport(classRoom.id);
     if (!text) return;
-    if (STANDALONE) {
+    if (!CAN_DOWNLOAD) {
       setExported(text);
       setCopied(false);
       return;
