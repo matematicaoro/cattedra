@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   Bell,
   BarChart3,
@@ -11,32 +11,32 @@ import {
   GraduationCap,
   Menu,
   X,
-} from 'lucide-react';
-import { AgendaView } from './components/AgendaView';
-import { ArchitectureSyncView } from './components/ArchitectureSyncView';
-import { SummaryView } from './components/SummaryView';
-import { AssessmentsView } from './components/AssessmentsView';
-import { CalendarPlanView } from './components/CalendarPlanView';
-import { ClassesAndPdfView } from './components/ClassesAndPdfView';
-import { DailyLogView } from './components/DailyLogView';
-import { OfflineIndicator } from './components/OfflineIndicator';
-import { PWAInstallButton } from './components/PWAInstallButton';
-import { useTeacherWorkspace } from './hooks/useTeacherWorkspace';
-import { BUILD_LABEL, STANDALONE } from './config';
+} from "lucide-react";
+import { AgendaView } from "./components/AgendaView";
+import { ArchitectureSyncView } from "./components/ArchitectureSyncView";
+import { SummaryView } from "./components/SummaryView";
+import { AssessmentsView } from "./components/AssessmentsView";
+import { CalendarPlanView } from "./components/CalendarPlanView";
+import { ClassesAndPdfView } from "./components/ClassesAndPdfView";
+import { DailyLogView } from "./components/DailyLogView";
+import { OfflineIndicator } from "./components/OfflineIndicator";
+import { PWAInstallButton } from "./components/PWAInstallButton";
+import { useTeacherWorkspace } from "./hooks/useTeacherWorkspace";
+import { BUILD_LABEL, STANDALONE, WEB_SITE } from "./config";
 
 type NavTab =
-  | 'daily'
-  | 'agenda'
-  | 'calendar'
-  | 'classes'
-  | 'assessments'
-  | 'summary'
-  | 'architecture';
+  | "daily"
+  | "agenda"
+  | "calendar"
+  | "classes"
+  | "assessments"
+  | "summary"
+  | "architecture";
 
 export default function App() {
   const workspace = useTeacherWorkspace();
-  const [activeTab, setActiveTab] = useState<NavTab>('daily');
-  const [selectedClassId, setSelectedClassId] = useState<string>('');
+  const [activeTab, setActiveTab] = useState<NavTab>("daily");
+  const [selectedClassId, setSelectedClassId] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [trialNoticeClosed, setTrialNoticeClosed] = useState(false);
@@ -47,19 +47,20 @@ export default function App() {
     }
   }, [selectedClassId, workspace.classes]);
 
-  const navItems: Array<{ id: NavTab; label: string; icon: typeof BookOpen }> = [
-    { id: 'daily', label: 'Oggi & Diario', icon: BookOpen },
-    { id: 'agenda', label: 'Agenda settimanale', icon: CalendarRange },
-    { id: 'calendar', label: 'Calendario & Piano', icon: CalendarDays },
-    { id: 'classes', label: 'Classi & PDF', icon: GraduationCap },
-    { id: 'assessments', label: 'Verifiche', icon: ClipboardCheck },
-    { id: 'summary', label: 'Riepilogo', icon: BarChart3 },
-    { id: 'architecture', label: 'Architettura & Sync', icon: Database },
-  ];
+  const navItems: Array<{ id: NavTab; label: string; icon: typeof BookOpen }> =
+    [
+      { id: "daily", label: "Oggi & Diario", icon: BookOpen },
+      { id: "agenda", label: "Agenda settimanale", icon: CalendarRange },
+      { id: "calendar", label: "Calendario & Piano", icon: CalendarDays },
+      { id: "classes", label: "Classi & PDF", icon: GraduationCap },
+      { id: "assessments", label: "Verifiche", icon: ClipboardCheck },
+      { id: "summary", label: "Riepilogo", icon: BarChart3 },
+      { id: "architecture", label: "Architettura & Sync", icon: Database },
+    ];
 
   const handleOpenClassCalendar = (classId: string) => {
     setSelectedClassId(classId);
-    setActiveTab('calendar');
+    setActiveTab("calendar");
   };
 
   if (workspace.loading) {
@@ -95,13 +96,13 @@ export default function App() {
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-blue-50 text-blue-800'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? "bg-blue-50 text-blue-800"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-blue-700' : 'text-slate-400'
+                    active ? "text-blue-700" : "text-slate-400"
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -121,9 +122,9 @@ export default function App() {
                   type="button"
                   onClick={() => handleOpenClassCalendar(cls.id)}
                   className={`w-full text-left rounded-lg px-2.5 py-2 text-xs transition-colors ${
-                    activeTab === 'calendar' && selectedClassId === cls.id
-                      ? 'bg-slate-100 font-semibold text-slate-900'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    activeTab === "calendar" && selectedClassId === cls.id
+                      ? "bg-slate-100 font-semibold text-slate-900"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
                   <div className="truncate">{cls.name}</div>
@@ -187,8 +188,8 @@ export default function App() {
                     }}
                     className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
                       active
-                        ? 'bg-blue-50 text-blue-800'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        ? "bg-blue-50 text-blue-800"
+                        : "text-slate-700 hover:bg-slate-50"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -270,7 +271,7 @@ export default function App() {
                           key={n.id}
                           onClick={() => workspace.markNotificationRead(n.id)}
                           className={`p-3.5 cursor-pointer transition-colors ${
-                            n.read ? 'bg-white' : 'bg-blue-50/40'
+                            n.read ? "bg-white" : "bg-blue-50/40"
                           } hover:bg-slate-50`}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -299,19 +300,31 @@ export default function App() {
         <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
           {STANDALONE && !trialNoticeClosed && (
             <div className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-950">
-              <p>
-                <span className="font-semibold">
-                  Versione di prova online{BUILD_LABEL ? ` (aggiornata il ${BUILD_LABEL})` : ''}.
-                </span>{' '}
-                Parte con dati
-                di esempio, che puoi modificare liberamente. Quello che inserisci resta solo in
-                questo browser
-                {(window as unknown as { __cattedraMemoryDb?: boolean }).__cattedraMemoryDb
-                  ? ' e si perde chiudendo la pagina (il browser non permette di salvarlo)'
-                  : ''}
-                . Non sono disponibili: sincronizzazione tra dispositivi, import del PDF con
-                l&apos;AI e notifiche.
-              </p>
+              {WEB_SITE ? (
+                <p>
+                  <span className="font-semibold">Cattedra, versione web.</span>{" "}
+                  I dati restano solo in questo browser, su questo dispositivo:
+                  per tenerne una copia o passarli su un altro computer usa
+                  &quot;Salva su file&quot; in Classi &amp; PDF. Senza server
+                  non sono disponibili sincronizzazione, import del PDF con
+                  l&apos;AI e notifiche.
+                </p>
+              ) : (
+                <p>
+                  <span className="font-semibold">
+                    Versione di prova online
+                    {BUILD_LABEL ? ` (aggiornata il ${BUILD_LABEL})` : ""}.
+                  </span>{" "}
+                  Parte con dati di esempio, che puoi modificare liberamente.
+                  Quello che inserisci resta solo in questo browser
+                  {(window as unknown as { __cattedraMemoryDb?: boolean })
+                    .__cattedraMemoryDb
+                    ? " e si perde chiudendo la pagina (il browser non permette di salvarlo)"
+                    : ""}
+                  . Non sono disponibili: sincronizzazione tra dispositivi,
+                  import del PDF con l&apos;AI e notifiche.
+                </p>
+              )}
               <button
                 type="button"
                 aria-label="Chiudi avviso"
@@ -322,7 +335,7 @@ export default function App() {
               </button>
             </div>
           )}
-          {activeTab === 'daily' && (
+          {activeTab === "daily" && (
             <DailyLogView
               classes={workspace.classes}
               units={workspace.units}
@@ -333,11 +346,11 @@ export default function App() {
               onSetTopicDropped={workspace.setLessonTopicDropped}
               onSetCorrected={workspace.setAssessmentCorrected}
               onSelectClassAndCalendar={handleOpenClassCalendar}
-              onOpenAgenda={() => setActiveTab('agenda')}
+              onOpenAgenda={() => setActiveTab("agenda")}
             />
           )}
 
-          {activeTab === 'agenda' && (
+          {activeTab === "agenda" && (
             <AgendaView
               classes={workspace.classes}
               lessons={workspace.lessons}
@@ -351,7 +364,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'summary' && (
+          {activeTab === "summary" && (
             <SummaryView
               classes={workspace.classes}
               lessons={workspace.lessons}
@@ -360,7 +373,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'calendar' && (
+          {activeTab === "calendar" && (
             <CalendarPlanView
               classes={workspace.classes}
               selectedClassId={selectedClassId}
@@ -376,7 +389,7 @@ export default function App() {
                   undefined,
                   undefined,
                   undefined,
-                  'Ricalcolo piano didattico',
+                  "Ricalcolo piano didattico",
                   undefined,
                   { skipDelayShift: true },
                 )
@@ -390,7 +403,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'classes' && (
+          {activeTab === "classes" && (
             <ClassesAndPdfView
               classes={workspace.classes}
               units={workspace.units}
@@ -412,7 +425,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'assessments' && (
+          {activeTab === "assessments" && (
             <AssessmentsView
               classes={workspace.classes}
               assessments={workspace.assessments}
@@ -429,7 +442,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'architecture' && (
+          {activeTab === "architecture" && (
             <ArchitectureSyncView
               syncState={workspace.syncState}
               diagnostics={workspace.diagnostics}

@@ -9,3 +9,13 @@ export const STANDALONE_SERVER_MESSAGE =
 
 /** Etichetta della build di prova (impostata con VITE_BUILD_LABEL). */
 export const BUILD_LABEL: string = import.meta.env.VITE_BUILD_LABEL ?? '';
+
+/** Sito pubblicato (es. GitHub Pages, build con VITE_SITE=pages): solo browser, senza server. */
+export const WEB_SITE = import.meta.env.VITE_SITE === 'pages';
+
+/**
+ * Il download diretto dei file è bloccato solo quando l'app gira dentro un riquadro protetto
+ * (la versione di prova dentro Claude). Su un sito normale, come GitHub Pages, funziona.
+ */
+export const CAN_DOWNLOAD =
+  !STANDALONE || (typeof window !== 'undefined' && window.self === window.top);
