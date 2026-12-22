@@ -1,0 +1,6 @@
+{
+  "name": "Cattedra",
+  "description": "Pianificazione didattica adattiva per docenti con importazione PDF, recupero automatico delle lezioni, gestione verifiche e sincronizzazione offline multi-dispositivo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
