@@ -261,7 +261,11 @@ export function buildPlanTemplate(
           primaryLabel: pt.primaryLabel,
           secondaryLabel: pt.secondaryLabel,
           dayAssignments: pt.dayAssignments,
-          eventsBeforeSplit: events.filter((e) => e.date < pt.startDate).length,
+          // i filoni partono davvero con la prima lezione del 2° filone (non prima)
+          eventsBeforeSplit: Math.max(
+            events.filter((e) => e.date < pt.startDate).length,
+            Math.max(0, events.findIndex((e) => e.lane === 'secondary' && e.kind !== 'libera')),
+          ),
         }
       : undefined;
 
@@ -380,7 +384,13 @@ export function applyPlanTemplate(input: {
   if (!trackCfg) {
     placeSequential(0, events.length, 0);
   } else {
-    const before = Math.min(savedTracks!.eventsBeforeSplit, events.length);
+    // Prima della prima lezione del 2° filone tutto procede in ordine (anche per file salvati
+    // con una data di partenza dei filoni anticipata)
+    const firstSecondary = events.findIndex((e) => e.lane === 'secondary' && e.kind !== 'libera');
+    const before = Math.min(
+      Math.max(savedTracks!.eventsBeforeSplit, firstSecondary >= 0 ? firstSecondary : 0),
+      events.length,
+    );
     let si = placeSequential(0, before, 0);
     // Dopo la partenza dei filoni: ogni filone nei suoi giorni; una prova cade a tante caselle
     // dalla lezione precedente quante ne aveva nell'anno salvato.
@@ -526,8 +536,12 @@ export function applyPlanTemplate(input: {
   const aIdOf = new Map<string, string>();
   template.assessments.forEach((a, i) => aIdOf.set(a.key, `asmt-${classRoom.id}-${now}-${i}`));
   const termEndOf = (term: TermType) => (term === 'trimestre' ? cal.trimestreEnd : cal.pentamestreEnd);
+  // Nello stesso anno scolastico le prove restano nei giorni in cui erano (se sono giorni di
+  // lezione): le lezioni si dispongono intorno. In un altro anno seguono la sequenza.
+  const sameYear = template.schoolYearStart === cal.schoolYearStart;
+  const slotDates = new Set(slots.map((x) => x.date));
   const assessments: Assessment[] = template.assessments.flatMap((a) => {
-    const date = newDate[a.eventIndex];
+    const date = sameYear && slotDates.has(a.date) ? a.date : newDate[a.eventIndex];
     if (!date) return [];
     const term = termOf(date, 'trimestre');
     const termEndDate = termEndOf(term);
