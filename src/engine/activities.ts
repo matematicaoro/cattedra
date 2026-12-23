@@ -366,6 +366,58 @@ export type TeachingPhase = 'intro' | 'practice' | 'review' | 'recovery';
  * - review: ultima lezione prima della verifica → ripasso + esercitazione
  * - recovery: prima lezione di recupero ore → ripasso + spiegazione
  */
+/* ------------------------------------------------------------------ */
+/* Lezioni di sola esercitazione                                       */
+/* ------------------------------------------------------------------ */
+
+/** Titoli che indicano una lezione dedicata alla parte pratica. */
+const PRACTICE_ONLY_TITLE =
+  /^(esercizi|esercitazion|problemi|lavoro di gruppo|laboratorio|simulazione|attivit[aà] pratic)/i;
+
+/**
+ * Vero se l'argomento è una lezione dedicata all'esercitazione, che non ha
+ * bisogno di una parte teorica: lo dice il titolo ("Esercizi…", "Esercitazione…",
+ * "Problemi…", ...) oppure la spiegazione è solo il riassunto dell'unità
+ * (succede con le lezioni di esercizi importate o esportate).
+ */
+export function isPracticeOnlySubtopic(
+  sub: { title?: string; explanation?: string } | null | undefined,
+  unit?: { explanationSummary?: string } | null,
+): boolean {
+  const title = (sub?.title ?? '').trim();
+  if (PRACTICE_ONLY_TITLE.test(title)) return true;
+  const explanation = (sub?.explanation ?? '').trim();
+  const summary = (unit?.explanationSummary ?? '').trim();
+  return explanation !== '' && summary !== '' && explanation === summary;
+}
+
+/**
+ * Toglie le spiegazioni messe in automatico (testo vuoto o uguale al riassunto
+ * dell'unità) e passa i loro minuti all'esercitazione (o al laboratorio).
+ * Una spiegazione scritta dal docente resta; ripasso, verifiche e correzioni restano.
+ */
+export function withoutExplanation<T extends { kind: ActivityKind; minutes: number; description?: string }>(
+  activities: T[],
+  unitSummary?: string,
+): T[] {
+  const summary = (unitSummary ?? '').trim();
+  const isAuto = (a: T) => {
+    if (a.kind !== 'spiegazione') return false;
+    const d = (a.description ?? '').trim();
+    return d === '' || (summary !== '' && d === summary);
+  };
+  const auto = activities.filter(isAuto);
+  if (auto.length === 0) return activities;
+  const kept = activities.filter((a) => !isAuto(a));
+  if (kept.length === 0) {
+    return activities.map((a) => ({ ...a, kind: 'esercitazione' as ActivityKind }));
+  }
+  const freed = auto.reduce((t, a) => t + a.minutes, 0);
+  let target = kept.findIndex((a) => a.kind === 'esercitazione' || a.kind === 'laboratorio');
+  if (target < 0) target = kept.length - 1;
+  return kept.map((a, i) => (i === target ? { ...a, minutes: a.minutes + freed } : a));
+}
+
 export function buildTeachingActivities(input: {
   totalMinutes: number;
   explanation: string;
@@ -407,6 +459,8 @@ export function buildTeachingActivities(input: {
 
   switch (phase) {
     case 'intro':
+      // Senza spiegazione (lezione di sola esercitazione): tutta l'ora alla parte pratica
+      if (!explanation && exercises) return one(practice, exercises);
       if (!exercises) return one('spiegazione', explanation);
       return split('spiegazione', profile.introExplanationPct, explanation, practice, exercises);
     case 'review':

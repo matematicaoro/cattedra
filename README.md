@@ -31,11 +31,14 @@ View your app in AI Studio: https://ai.studio/apps/0cce6649-4f8f-4e4b-ab4a-54ee2
 - **Riepilogo**: ore svolte e in programma per tipo di attività, verifiche rispetto al minimo, prove collegate aperte, correzioni in ritardo.
 - **Avvisi**: due prove scritte nello stesso giorno per la stessa classe, correzioni in scadenza o in ritardo.
 
+- **Lezioni di sola esercitazione**: una lezione il cui titolo inizia con "Esercizi", "Esercitazione", "Problemi", "Lavoro di gruppo", "Laboratorio" o "Simulazione", oppure la cui spiegazione è solo il riassunto dell'unità, non riceve una parte di spiegazione: tutta l'ora va all'esercitazione (o al laboratorio). Una spiegazione scritta a mano dal docente resta. Il ripasso prima della verifica segue sempre il profilo didattico.
+
 Test del motore di pianificazione:
 
 ```
 npx tsx tests/engine.test.ts
 npx tsx tests/agenda.test.ts
+npx tsx tests/practice.test.ts
 npx tsx tests/pdfparser.test.ts
 ```
 

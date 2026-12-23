@@ -19,6 +19,7 @@ import {
   getPurpose,
   isEmbeddedAssessment,
   isMainAssessment,
+  isPracticeOnlySubtopic,
   lessonMinutes,
   lessonTypeForAssessment,
   newActivityId,
@@ -26,6 +27,7 @@ import {
   sameActivities,
   teachingHoursOf,
   type TeachingPhase,
+  withoutExplanation,
 } from './activities';
 import type { LessonActivity } from '../types/domain';
 import { getCorrectionTasks, mondayOf } from './agenda';
@@ -1358,10 +1360,17 @@ export function replanClassSchedule(input: ReplanInput): ReplanOutput {
             ? 'intro'
             : 'practice';
       chosen.lastSubIdx = lastCoveredIdx >= 0 ? lastCoveredIdx : subIdx;
+      // Lezione dedicata all'esercitazione: nessuna parte teorica
+      const practiceOnly =
+        coveredSubs.length === 1 && isPracticeOnlySubtopic(sub, chosen.item.unit);
+      const lessonPhase: TeachingPhase =
+        practiceOnly && phase === 'intro' ? 'practice' : phase;
       const explanationText =
         coveredSubs.length > 1
           ? coveredSubs.map((x) => x.explanation).filter(Boolean).join(' ')
-          : sub.explanation || chosen.item.unit.explanationSummary;
+          : practiceOnly
+            ? ''
+            : sub.explanation || chosen.item.unit.explanationSummary;
       const exercisesText =
         coveredSubs.length > 1
           ? coveredSubs.map((x) => x.exercises).filter(Boolean).join(' ')
@@ -1385,16 +1394,27 @@ export function replanClassSchedule(input: ReplanInput): ReplanOutput {
           teachingActivities.push(
             ...buildTeachingActivities({
               totalMinutes: share,
-              explanation: cs.explanation || chosen!.item.unit.explanationSummary,
+              explanation: isPracticeOnlySubtopic(cs, chosen!.item.unit)
+                ? ''
+                : cs.explanation || chosen!.item.unit.explanationSummary,
               exercises: cs.exercises || chosen!.item.unit.exercisesSummary,
-              phase: isLast && phase === 'review' ? 'review' : 'intro',
+              phase:
+                isLast && phase === 'review'
+                  ? 'review'
+                  : isPracticeOnlySubtopic(cs, chosen!.item.unit)
+                    ? 'practice'
+                    : 'intro',
               profile: classRoom.teachingProfile,
             }),
           );
         });
       } else if (coveredSubs.length === 1 && sub.activities && sub.activities.length > 0) {
         // Lezione già sistemata dal docente (programmazione salvata): stesse attività
-        const acts: LessonActivity[] = sub.activities.map((a) => ({ ...a, id: newActivityId() }));
+        const acts: LessonActivity[] = (
+          practiceOnly
+            ? withoutExplanation(sub.activities, chosen.item.unit.explanationSummary)
+            : sub.activities
+        ).map((a) => ({ ...a, id: newActivityId() }));
         const sum = acts.reduce((t, a) => t + a.minutes, 0);
         if (sum < totalTeachingMinutes) acts[acts.length - 1].minutes += totalTeachingMinutes - sum;
         teachingActivities = fitActivitiesToDuration(acts, totalTeachingMinutes);
@@ -1403,7 +1423,7 @@ export function replanClassSchedule(input: ReplanInput): ReplanOutput {
           totalMinutes: totalTeachingMinutes,
           explanation: explanationText,
           exercises: exercisesText,
-          phase,
+          phase: lessonPhase,
           profile: classRoom.teachingProfile,
         });
       }
