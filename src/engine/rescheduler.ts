@@ -30,6 +30,7 @@ import {
   withoutExplanation,
 } from './activities';
 import type { LessonActivity } from '../types/domain';
+import { trackModeOn } from './tracks';
 import { getCorrectionTasks, mondayOf } from './agenda';
 import { periodLabel } from './periods';
 
@@ -984,8 +985,7 @@ export function replanClassSchedule(input: ReplanInput): ReplanOutput {
               if (!classRoom.parallelTracks?.enabled) return true;
               const ptCfg = classRoom.parallelTracks;
               if (s.date < ptCfg.startDate) return (u.track ?? 'primary') !== 'secondary';
-              const jsDay = parseIsoDate(s.date).getUTCDay() as 1 | 2 | 3 | 4 | 5 | 6;
-              const mode = ptCfg.dayAssignments[jsDay] ?? 'alternato';
+              const mode = trackModeOn(ptCfg, s.date);
               if (mode === 'alternato') return true;
               return mode === (u.track ?? 'primary');
             })
@@ -1178,8 +1178,7 @@ export function replanClassSchedule(input: ReplanInput): ReplanOutput {
       for (let j = fromIdx + 1; j < teachingSlots.length; j++) {
         const sl = teachingSlots[j];
         if (sl.date < pt.startDate) return sl;
-        const wd = parseIsoDate(sl.date).getUTCDay() as 1 | 2 | 3 | 4 | 5 | 6;
-        const mode = pt.dayAssignments[wd] ?? 'alternato';
+        const mode = trackModeOn(pt, sl.date);
         if (mode === track || mode === 'alternato') return sl;
       }
       return undefined;
@@ -1220,14 +1219,7 @@ export function replanClassSchedule(input: ReplanInput): ReplanOutput {
           pickActiveCursor(primaryQueue, slot.date) ??
           pickActiveCursor(secondaryQueue, slot.date);
       } else {
-        const jsDay = parseIsoDate(slot.date).getUTCDay() as
-          | 1
-          | 2
-          | 3
-          | 4
-          | 5
-          | 6;
-        const mode = pt.dayAssignments[jsDay] ?? 'alternato';
+        const mode = trackModeOn(pt, slot.date);
         if (mode === 'primary') {
           chosen =
             pickActiveCursor(primaryQueue, slot.date) ??

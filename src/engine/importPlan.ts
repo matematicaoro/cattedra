@@ -1,5 +1,6 @@
 import type { Assessment, ClassRoom, DidacticUnit, HolidayExclusion, TermType } from '../types/domain';
 import type { ExtractedTestDraft } from './pdfParser';
+import { trackModeOn } from './tracks';
 import { addDays, firstTeachingDateOnOrAfter } from './rescheduler';
 
 interface DraftWithTests {
@@ -55,8 +56,7 @@ export function placePlannedAssessments(input: {
   const pt = cls.parallelTracks;
   const isTrackDay = (date: string, track?: 'primary' | 'secondary') => {
     if (!track || !pt?.enabled || date < pt.startDate) return true;
-    const jsDay = new Date(`${date}T00:00:00Z`).getUTCDay() as 1 | 2 | 3 | 4 | 5 | 6;
-    const mode = pt.dayAssignments[jsDay] ?? 'alternato';
+    const mode = trackModeOn(pt, date);
     return mode === track || mode === 'alternato';
   };
   const trackDaysFrom = (from: string, track: 'primary' | 'secondary' | undefined, until: string) => {

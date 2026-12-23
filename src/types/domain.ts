@@ -114,6 +114,13 @@ export type UnitTrack = 'primary' | 'secondary';
 
 export type ParallelTrackDayMode = 'primary' | 'secondary' | 'alternato';
 
+/** Periodo in cui tutte le ore vanno a un solo filone (es. recupero e retta a gennaio). */
+export interface TrackPeriodOverride {
+  from: string; // YYYY-MM-DD, incluso
+  to: string; // YYYY-MM-DD, incluso
+  track: 'primary' | 'secondary';
+}
+
 export interface ParallelTracksConfig {
   enabled: boolean;
   startDate: string; // YYYY-MM-DD
@@ -122,6 +129,8 @@ export interface ParallelTracksConfig {
   dayAssignments: Partial<
     Record<1 | 2 | 3 | 4 | 5 | 6, ParallelTrackDayMode>
   >;
+  /** Periodi in cui il giorno della settimana non conta: tutte le ore vanno a un filone. */
+  periodOverrides?: TrackPeriodOverride[];
 }
 
 export interface ClassRoom extends SyncEntityBase {

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatItalianDate } from '../engine/rescheduler';
+import { cleanPeriodOverrides } from '../engine/tracks';
 import { STANDALONE } from '../config';
 import {
   DEFAULT_TEACHING_PROFILE,
@@ -36,6 +37,7 @@ import type {
   HolidayExclusion,
   ParallelTrackDayMode,
   TermType,
+  TrackPeriodOverride,
   UnitPriority,
   UnitTrack,
   WeeklyScheduleSlot,
@@ -182,6 +184,9 @@ export const ClassesAndPdfView: React.FC<ClassesAndPdfViewProps> = ({
     5: 'secondary',
     6: 'alternato',
   });
+  const [draftPeriodOverrides, setDraftPeriodOverrides] = useState<
+    TrackPeriodOverride[]
+  >([]);
   const [classSaveBusy, setClassSaveBusy] = useState(false);
   const [classSaveMsg, setClassSaveMsg] = useState<string | null>(null);
 
@@ -279,6 +284,7 @@ export const ClassesAndPdfView: React.FC<ClassesAndPdfViewProps> = ({
       }
     });
     setDraftDayTracks(defaultTracks);
+    setDraftPeriodOverrides(pt?.periodOverrides ?? []);
 
     setClassSaveMsg(null);
     setEditingUnitId(null);
@@ -426,6 +432,7 @@ export const ClassesAndPdfView: React.FC<ClassesAndPdfViewProps> = ({
           primaryLabel: draftPrimaryLabel.trim() || 'Algebra',
           secondaryLabel: draftSecondaryLabel.trim() || 'Geometria',
           dayAssignments,
+          periodOverrides: cleanPeriodOverrides(draftPeriodOverrides),
         },
       });
       setClassSaveMsg(
@@ -1205,6 +1212,108 @@ export const ClassesAndPdfView: React.FC<ClassesAndPdfViewProps> = ({
                                   </select>
                                 </div>
                               ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="text-[11px] font-medium text-slate-600 mb-1">
+                              Periodi con tutte le ore a un solo filone
+                            </div>
+                            <p className="text-[11px] text-slate-500 mb-1.5">
+                              In queste date il giorno della settimana non conta: per
+                              esempio, a gennaio recupero e retta anche il giovedì e il
+                              sabato.
+                            </p>
+                            <div className="space-y-1.5">
+                              {draftPeriodOverrides.map((p, idx) => (
+                                <div
+                                  key={idx}
+                                  className="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-white px-2.5 py-1.5"
+                                >
+                                  <span className="text-slate-600">dal</span>
+                                  <input
+                                    type="date"
+                                    value={p.from}
+                                    onChange={(e) =>
+                                      setDraftPeriodOverrides((prev) =>
+                                        prev.map((x, i) =>
+                                          i === idx ? { ...x, from: e.target.value } : x,
+                                        ),
+                                      )
+                                    }
+                                    className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-tabular"
+                                  />
+                                  <span className="text-slate-600">al</span>
+                                  <input
+                                    type="date"
+                                    value={p.to}
+                                    onChange={(e) =>
+                                      setDraftPeriodOverrides((prev) =>
+                                        prev.map((x, i) =>
+                                          i === idx ? { ...x, to: e.target.value } : x,
+                                        ),
+                                      )
+                                    }
+                                    className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-tabular"
+                                  />
+                                  <span className="text-slate-600">tutte le ore a</span>
+                                  <select
+                                    value={p.track}
+                                    onChange={(e) =>
+                                      setDraftPeriodOverrides((prev) =>
+                                        prev.map((x, i) =>
+                                          i === idx
+                                            ? {
+                                                ...x,
+                                                track: e.target.value as
+                                                  | 'primary'
+                                                  | 'secondary',
+                                              }
+                                            : x,
+                                        ),
+                                      )
+                                    }
+                                    className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800"
+                                  >
+                                    <option value="primary">
+                                      {draftPrimaryLabel || 'Algebra'}
+                                    </option>
+                                    <option value="secondary">
+                                      {draftSecondaryLabel || 'Geometria'}
+                                    </option>
+                                  </select>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setDraftPeriodOverrides((prev) =>
+                                        prev.filter((_, i) => i !== idx),
+                                      )
+                                    }
+                                    className="ml-auto inline-flex items-center rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-red-600"
+                                    aria-label="Togli periodo"
+                                    title="Togli periodo"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ))}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDraftPeriodOverrides((prev) => [
+                                    ...prev,
+                                    {
+                                      from: draftParallelStart || draftYearStart,
+                                      to: draftParallelStart || draftYearStart,
+                                      track: 'primary',
+                                    },
+                                  ])
+                                }
+                                className="inline-flex items-center gap-1 rounded border border-dashed border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                                Aggiungi periodo
+                              </button>
                             </div>
                           </div>
                         </div>

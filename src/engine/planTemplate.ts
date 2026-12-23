@@ -14,11 +14,13 @@ import type {
   LessonActivity,
   LessonSlot,
   ParallelTracksConfig,
+  TrackPeriodOverride,
   TeachingProfile,
   TermType,
   UnitPriority,
 } from '../types/domain';
 import { buildTeachingSlots } from './rescheduler';
+import { cleanPeriodOverrides, trackModeOn } from './tracks';
 import { ACTIVITY_META, getLessonActivities } from './activities';
 
 export const PLAN_TEMPLATE_FORMAT = 'cattedra-programmazione';
@@ -98,6 +100,8 @@ export interface PlanTemplate {
       primaryLabel: string;
       secondaryLabel: string;
       dayAssignments: ParallelTracksConfig['dayAssignments'];
+      /** Periodi in cui tutte le ore vanno a un filone. */
+      periodOverrides?: TrackPeriodOverride[];
       /** Caselle occupate prima che i due filoni partano in parallelo. */
       eventsBeforeSplit: number;
     };
@@ -147,8 +151,7 @@ export function buildPlanTemplate(
   const ptCfg = classRoom.parallelTracks;
   const laneOfSlot = (l: LessonSlot, fallback: Lane): Lane => {
     if (!ptCfg?.enabled || l.date < ptCfg.startDate) return fallback;
-    const wd = new Date(`${l.date}T00:00:00Z`).getUTCDay() as 1 | 2 | 3 | 4 | 5 | 6;
-    const mode = ptCfg.dayAssignments[wd] ?? 'alternato';
+    const mode = trackModeOn(ptCfg, l.date);
     if (mode === 'primary' || mode === 'secondary') return mode;
     if (l.trackLabel) return l.trackLabel === ptCfg.secondaryLabel ? 'secondary' : 'primary';
     return fallback;
@@ -261,6 +264,7 @@ export function buildPlanTemplate(
           primaryLabel: pt.primaryLabel,
           secondaryLabel: pt.secondaryLabel,
           dayAssignments: pt.dayAssignments,
+          periodOverrides: pt.periodOverrides?.length ? pt.periodOverrides : undefined,
           // i filoni partono davvero con la prima lezione del 2° filone (non prima)
           eventsBeforeSplit: Math.max(
             events.filter((e) => e.date < pt.startDate).length,
@@ -341,6 +345,11 @@ export function applyPlanTemplate(input: {
           current?.enabled && Object.keys(current.dayAssignments ?? {}).length > 0
             ? current.dayAssignments
             : savedTracks.dayAssignments,
+        periodOverrides: cleanPeriodOverrides(
+          current?.enabled && current.periodOverrides?.length
+            ? current.periodOverrides
+            : savedTracks.periodOverrides,
+        ),
       }
     : undefined;
 
@@ -439,8 +448,7 @@ export function applyPlanTemplate(input: {
       );
       let lane: Lane | undefined = dueLane;
       if (!lane) {
-        const wd = new Date(`${slot.date}T00:00:00Z`).getUTCDay() as 1 | 2 | 3 | 4 | 5 | 6;
-        const mode = trackCfg.dayAssignments[wd] ?? 'alternato';
+        const mode = trackModeOn(trackCfg, slot.date);
         let want: Lane;
         if (mode === 'alternato') {
           want = turn;
